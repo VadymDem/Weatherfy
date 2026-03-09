@@ -1,0 +1,49 @@
+{
+  "recommendations": [
+    {
+      "id": "wear_warm_layers",
+      "category": "clothing",
+      "priority": "high",
+      "conditions": {
+        "temperature_max": 5,
+        "precipitation_include": ["snow", "light_snow", "rain"]
+      },
+      "content": {
+        "en": {
+          "title": "Wear warm layers",
+          "description": "Layer up with thermal clothing, a hat, gloves, and a waterproof jacket."
+        },
+        "ru": {
+          "title": "Одевайтесь теплее",
+          "description": "Наденьте термобельё, шапку, перчатки и водонепроницаемую куртку."
+        }
+      },
+      "ui": {
+        "icon": "ac_unit",
+        "color": "#03A9F4"
+      }
+    },
+    {
+      "id": "light_clothing_summer",
+      "category": "clothing",
+      "priority": "medium",
+      "conditions": {
+        "temperature_min": 25
+      },
+      "content": {
+        "en": {
+          "title": "Light summer clothes",
+          "description": "Opt for breathable fabrics like cotton or linen."
+        },
+        "ru": {
+          "title": "Лёгкая летняя одежда",
+          "description": "Выбирайте дышащие ткани: хлопок или лён."
+        }
+      },
+      "ui": {
+        "icon": "wb_sunny",
+        "color": "#FF9800"
+      }
+    }
+  ]
+}

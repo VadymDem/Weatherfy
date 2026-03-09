@@ -1,0 +1,25 @@
+{
+  "version": "1.4",
+  "categories": [
+    { "id": "activity", "max_per_context": 2 },
+    { "id": "outdoor", "max_per_context": 1 },
+    { "id": "indoor", "max_per_context": 1 },
+    { "id": "wellness", "max_per_context": 2 },
+    { "id": "calm", "max_per_context": 1 },
+    { "id": "food", "max_per_context": 1 },
+    { "id": "productivity", "max_per_context": 1 },
+    { "id": "social", "max_per_context": 1 },
+    { "id": "clothing", "max_per_context": 1 }
+  ],
+  "recommendation_files": [
+    "activities.json",
+    "outdoor.json",
+    "indoor.json",
+    "clothing.json",
+    "wellness.json",
+    "food.json",
+    "productivity.json",
+    "social.json",
+    "calm.json"
+  ]
+}

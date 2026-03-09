@@ -1,0 +1,26 @@
+{
+  "recommendations": [
+    {
+      "id": "calm_evening_low_valence",
+      "category": "calm",
+      "priority": "high",
+      "conditions": {
+        "valence_max": 0.3
+      },
+      "content": {
+        "ru": {
+          "title": "Спокойный вечер",
+          "description": "Музыка, тишина и минимум стимулов."
+        },
+        "en": {
+          "title": "Calm evening",
+          "description": "Music, silence, and minimal stimulation."
+        }
+      },
+      "ui": {
+        "icon": "self_improvement",
+        "color": "#8BC34A"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "recommendations": [
+    {
+      "id": "walk_good_weather",
+      "category": "outdoor",
+      "priority": "medium",
+      "conditions": {
+        "temperature_range": [10, 25],
+        "precipitation_exclude": ["rain", "heavy_rain", "snow"],
+        "wind_max": 8,
+        "daytime_only": true
+      },
+      "content": {
+        "ru": {
+          "title": "Прогулка на свежем воздухе",
+          "description": "Погода подходит для неспешной прогулки."
+        },
+        "en": {
+          "title": "Outdoor walk",
+          "description": "Nice weather for a relaxed walk."
+        }
+      },
+      "ui": {
+        "icon": "directions_walk",
+        "color": "#4CAF50"
+      }
+    },
+    {
+      "id": "nature_break",
+      "category": "outdoor",
+      "priority": "low",
+      "conditions": {
+        "cloudiness_max": 40,
+        "energy_min": 0.3
+      },
+      "content": {
+        "ru": {
+          "title": "Небольшой выход на природу",
+          "description": "Даже короткая прогулка помогает перезагрузиться."
+        },
+        "en": {
+          "title": "Nature break",
+          "description": "A short time outdoors helps you reset."
+        }
+      },
+      "ui": {
+        "icon": "park",
+        "color": "#81C784"
+      }
+    }
+  ]
+}

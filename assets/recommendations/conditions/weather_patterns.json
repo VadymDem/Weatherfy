@@ -1,0 +1,158 @@
+{
+  "weather_patterns": [
+    {
+      "id": "icy_conditions",
+      "name": {"ru": "Гололёд", "en": "Icy conditions"},
+      "priority": 200,
+      "conditions": {
+        "temperature_range": [-5, 1],
+        "precipitation_include": ["rain", "drizzle", "freezing_rain", "snow"]
+      },
+      "avoid_categories": ["outdoor", "activity"],
+      "boost_categories": ["indoor", "wellness", "clothing"],
+      "boost_multiplier": 1.5,
+      "fallback_recommendations": [
+        {
+          "category": "clothing",
+          "title": {"ru": "Осторожно, скользко", "en": "Watch your step"},
+          "description": {
+            "ru": "Возможен гололёд. Наденьте обувь с хорошей подошвой.",
+            "en": "Icy surfaces possible. Wear non-slip footwear."
+          },
+          "icon": "warning",
+          "color": "#607D8B"
+        },
+        {
+          "category": "indoor",
+          "title": {"ru": "Лучше остаться в помещении", "en": "Better stay indoors"},
+          "description": {
+            "ru": "Прогулки могут быть небезопасны из-за льда.",
+            "en": "Outdoor walks may be unsafe due to ice."
+          },
+          "icon": "home",
+          "color": "#455A64"
+        }
+      ]
+    },
+    {
+      "id": "perfect_outdoor",
+      "name": {"ru": "Идеальная погода", "en": "Perfect weather"},
+      "conditions": {
+        "temperature_range": [15, 25],
+        "precipitation_max": 0,
+        "wind_max": 5,
+        "cloudiness_max": 30,
+        "temperature_min": 5
+      },
+      "boost_categories": ["outdoor", "activity"],
+      "boost_multiplier": 1.3,
+      "fallback_recommendations": [
+        {
+          "category": "outdoor",
+          "title": {"ru": "Насладитесь погодой", "en": "Enjoy the weather"},
+          "description": {
+            "ru": "Идеальный день для прогулки на свежем воздухе",
+            "en": "Perfect day for outdoor walk"
+          },
+          "icon": "wb_sunny",
+          "color": "#FFC107"
+        }
+      ]
+    },
+    {
+      "id": "rainy_day",
+      "name": {"ru": "Дождливая погода", "en": "Rainy weather"},
+      "conditions": {
+        "precipitation_include": ["rain", "heavy_rain", "drizzle"]
+      },
+      "boost_categories": ["indoor", "wellness"],
+      "boost_multiplier": 1.2,
+      "fallback_recommendations": [
+        {
+          "category": "indoor",
+          "title": {"ru": "Уютный день дома", "en": "Cozy day at home"},
+          "description": {
+            "ru": "Отличное время для домашних дел или отдыха",
+            "en": "Great time for indoor activities"
+          },
+          "icon": "home",
+          "color": "#607D8B"
+        },
+        {
+          "category": "food",
+          "title": {"ru": "Горячий напиток", "en": "Hot beverage"},
+          "description": {
+            "ru": "Заварите чай или кофе и согрейтесь",
+            "en": "Make tea or coffee and warm up"
+          },
+          "icon": "local_cafe",
+          "color": "#795548"
+        }
+      ]
+    },
+    {
+      "id": "cold_weather",
+      "name": {"ru": "Холодная погода", "en": "Cold weather"},
+      "conditions": {
+        "temperature_max": 5,
+        "precipitation_exclude": ["freezing_rain"]
+      },
+      "boost_categories": ["indoor", "wellness"],
+      "boost_multiplier": 1.15,
+      "fallback_recommendations": [
+        {
+          "category": "clothing",
+          "title": {"ru": "Одевайтесь теплее", "en": "Dress warmly"},
+          "description": {
+            "ru": "Не забудьте шапку и перчатки",
+            "en": "Don't forget hat and gloves"
+          },
+          "icon": "ac_unit",
+          "color": "#03A9F4"
+        }
+      ]
+    },
+    {
+      "id": "hot_weather",
+      "name": {"ru": "Жаркая погода", "en": "Hot weather"},
+      "conditions": {
+        "temperature_min": 30
+      },
+      "boost_categories": ["indoor", "water_activities"],
+      "boost_multiplier": 1.15,
+      "fallback_recommendations": [
+        {
+          "category": "wellness",
+          "title": {"ru": "Избегайте солнца", "en": "Avoid the sun"},
+          "description": {
+            "ru": "Пейте больше воды и оставайтесь в тени",
+            "en": "Drink more water and stay in shade"
+          },
+          "icon": "wb_sunny",
+          "color": "#FF5722"
+        }
+      ]
+    },
+    {
+      "id": "windy_day",
+      "name": {"ru": "Ветреный день", "en": "Windy day"},
+      "conditions": {
+        "wind_min": 10
+      },
+      "boost_categories": ["indoor"],
+      "avoid_categories": ["outdoor"],
+      "fallback_recommendations": [
+        {
+          "category": "indoor",
+          "title": {"ru": "Останьтесь в помещении", "en": "Stay indoors"},
+          "description": {
+            "ru": "Сильный ветер может быть некомфортным",
+            "en": "Strong wind can be uncomfortable"
+          },
+          "icon": "home",
+          "color": "#9E9E9E"
+        }
+      ]
+    }
+  ]
+}

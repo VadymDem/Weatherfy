@@ -1,0 +1,48 @@
+{
+  "recommendations": [
+    {
+      "id": "hot_tea_cold_weather",
+      "category": "food",
+      "priority": "medium",
+      "conditions": {
+        "temperature_max": 5
+      },
+      "content": {
+        "ru": {
+          "title": "Горячий чай или какао",
+          "description": "Тёплый напиток поможет согреться и расслабиться."
+        },
+        "en": {
+          "title": "Hot tea or cocoa",
+          "description": "A warm drink will help you feel cozy and relaxed."
+        }
+      },
+      "ui": {
+        "icon": "local_cafe",
+        "color": "#795548"
+      }
+    },
+    {
+      "id": "light_meal_hot_weather",
+      "category": "food",
+      "priority": "low",
+      "conditions": {
+        "temperature_min": 28
+      },
+      "content": {
+        "ru": {
+          "title": "Лёгкая еда",
+          "description": "Фрукты, салаты и лёгкие блюда подойдут лучше всего."
+        },
+        "en": {
+          "title": "Light meal",
+          "description": "Fruits, salads, and light dishes are a great choice."
+        }
+      },
+      "ui": {
+        "icon": "restaurant",
+        "color": "#4CAF50"
+      }
+    }
+  ]
+}
