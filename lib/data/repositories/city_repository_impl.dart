@@ -21,4 +21,9 @@ class CityRepositoryImpl implements CityRepository {
   Future<void> removeCityById(String id) async {
     await storage.removeCityById(id);
   }
+
+  @override
+  Future<void> setHomeCity(String id) async {
+    await storage.setHomeCity(id);
+  }
 }

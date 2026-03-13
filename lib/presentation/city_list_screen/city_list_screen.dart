@@ -18,54 +18,48 @@ class CityListScreen extends ConsumerWidget {
     final isSelectionMode = ref.watch(isSelectionModeProvider);
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Weatherfy',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Добавьте город для отслеживания погоды',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Theme.of(context).textTheme.bodySmall?.color,
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              /// 🔹 Панель множественного выбора
-              if (isSelectionMode && selectedCities.isNotEmpty)
-                _SelectionBar(
-                  count: selectedCities.length,
-                  onDelete: () async {
-                    await _removeSelectedCities(ref, selectedCities);
-                  },
-                  onCancel: () {
-                    ref.read(citySelectionProvider.notifier).clearSelection();
-                    ref.read(isSelectionModeProvider.notifier).state = false;
-                  },
-                ),
-
-              const SizedBox(height: 16),
-
-              const CityForm(),
-              const SizedBox(height: 24),
-
-              Expanded(
-                child: citiesAsync.when(
-                  data: (cities) => CityListWidget(cities: cities),
-                  loading: () => const Center(child: CircularProgressIndicator()),
-                  error: (err, _) => Center(child: Text('Ошибка: $err')),
-                ),
-              ),
-            ],
+      appBar: AppBar(
+        title: const Text('Weatherfy'),
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (isSelectionMode && selectedCities.isNotEmpty) ...[
+                  _SelectionBar(
+                    count: selectedCities.length,
+                    onDelete: () =>
+                        _removeSelectedCities(ref, selectedCities),
+                    onCancel: () {
+                      ref
+                          .read(citySelectionProvider.notifier)
+                          .clearSelection();
+                      ref.read(isSelectionModeProvider.notifier).state =
+                      false;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                const CityForm(),
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
-        ),
+
+          Expanded(
+            child: citiesAsync.when(
+              data: (cities) => CityListWidget(cities: cities),
+              loading: () =>
+              const Center(child: CircularProgressIndicator()),
+              error: (err, _) =>
+                  Center(child: Text('Ошибка: $err')),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -76,19 +70,15 @@ class CityListScreen extends ConsumerWidget {
       ) async {
     final storage = LocalCityStorageImpl();
     final repository = CityRepositoryImpl(storage);
-
     for (final city in selected) {
       await repository.removeCityById(city.id);
     }
-
     ref.read(citySelectionProvider.notifier).clearSelection();
     ref.read(isSelectionModeProvider.notifier).state = false;
-
     ref.invalidate(cityListProvider);
   }
 }
 
-/// 🔹 Верхняя панель выбора
 class _SelectionBar extends StatelessWidget {
   final int count;
   final VoidCallback onCancel;
@@ -119,9 +109,10 @@ class _SelectionBar extends StatelessWidget {
         children: [
           Text(
             '$count выбрано',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const Spacer(),
           IconButton(

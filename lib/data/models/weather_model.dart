@@ -19,6 +19,7 @@ class WeatherModel extends Weather {
     required super.rawTimezoneOffsetSeconds,
   });
 
+  /// Парсинг ответа от OpenWeatherMap напрямую (устаревший путь, оставлен для совместимости)
   factory WeatherModel.fromJson(Map<String, dynamic> json) {
     final main = json['main'] as Map<String, dynamic>;
     final weatherList = json['weather'] as List;
@@ -27,9 +28,6 @@ class WeatherModel extends Weather {
     final sys = json['sys'] as Map<String, dynamic>;
 
     final timezoneOffset = json['timezone'] as int? ?? 0;
-
-    // ✅ КРИТИЧНО: Используем ТЕКУЩЕЕ время запроса, а НЕ серверное 'dt'
-    // Серверное 'dt' может быть устаревшим на 5-10 минут
     final fetchedAt = DateTime.now();
 
     double? precipitation;
@@ -52,10 +50,34 @@ class WeatherModel extends Weather {
       visibility: (json['visibility'] as num?)?.toInt() ?? 10000,
       cloudiness: clouds['all'] as int? ?? 0,
       precipitation: precipitation,
-      sunrise: DateTime.fromMillisecondsSinceEpoch((sys['sunrise'] as int) * 1000, isUtc: true),
-      sunset: DateTime.fromMillisecondsSinceEpoch((sys['sunset'] as int) * 1000, isUtc: true),
-      fetchedAt: fetchedAt, // ✅ Всегда текущее время!
+      sunrise: DateTime.fromMillisecondsSinceEpoch(
+          (sys['sunrise'] as int) * 1000,
+          isUtc: true),
+      sunset: DateTime.fromMillisecondsSinceEpoch(
+          (sys['sunset'] as int) * 1000,
+          isUtc: true),
+      fetchedAt: fetchedAt,
       rawTimezoneOffsetSeconds: timezoneOffset,
+    );
+  }
+
+  /// Парсинг ответа от нашего бэкенда (/weather)
+  factory WeatherModel.fromBackendJson(Map<String, dynamic> json) {
+    return WeatherModel(
+      temp: (json['temp'] as num).toDouble(),
+      feelsLike: (json['feels_like'] as num).toDouble(),
+      humidity: (json['humidity'] as num).toInt(),
+      pressure: 0, // бэкенд пока не возвращает pressure
+      description: (json['description'] as String).capitalize(),
+      iconCode: json['icon'] as String,
+      windSpeed: (json['wind_speed'] as num).toDouble(),
+      visibility: 10000, // бэкенд пока не возвращает visibility
+      cloudiness: (json['cloudiness'] as num).toInt(),
+      precipitation: null,
+      sunrise: DateTime.parse(json['sunrise'] as String),
+      sunset: DateTime.parse(json['sunset'] as String),
+      fetchedAt: DateTime.now(),
+      rawTimezoneOffsetSeconds: 0,
     );
   }
 }

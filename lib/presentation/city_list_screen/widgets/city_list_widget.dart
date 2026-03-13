@@ -32,7 +32,8 @@ class CityListWidget extends ConsumerWidget {
       itemCount: cities.length,
       itemBuilder: (context, index) {
         final city = cities[index];
-        final isSelected = ref.watch(citySelectionProvider.notifier).isSelected(city);
+        final isSelected =
+        ref.watch(citySelectionProvider.notifier).isSelected(city);
 
         return Dismissible(
           key: Key(city.id),
@@ -41,11 +42,9 @@ class CityListWidget extends ConsumerWidget {
               : DismissDirection.horizontal,
           confirmDismiss: (direction) async {
             if (direction == DismissDirection.endToStart) {
-              // Свайп справа налево → переход к погоде
               _navigateToWeather(ref, city);
               return false;
             } else {
-              // Свайп слева направо → подтверждение удаления
               return await _showDeleteConfirmation(context, city);
             }
           },
@@ -102,14 +101,88 @@ class CityListWidget extends ConsumerWidget {
             child: ListTile(
               leading: isSelectionMode
                   ? Icon(
-                isSelected ? Icons.check_circle : Icons.circle_outlined,
+                isSelected
+                    ? Icons.check_circle
+                    : Icons.circle_outlined,
                 color: isSelected ? Colors.blue : Colors.grey,
               )
-                  : const Icon(Icons.location_on),
-              title: Text(city.name),
+                  : Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  const Icon(Icons.location_on),
+                  if (city.isHome)
+                    Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.home,
+                          size: 10,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              title: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      city.name,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (city.isHome) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .primary
+                            .withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withOpacity(0.3),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.home,
+                            size: 11,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            'Основной',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
               subtitle: Text(city.country),
               onTap: isSelectionMode
-                  ? () => ref.read(citySelectionProvider.notifier).toggleCity(city)
+                  ? () => ref
+                  .read(citySelectionProvider.notifier)
+                  .toggleCity(city)
                   : () => _navigateToWeather(ref, city),
               onLongPress: () {
                 if (!isSelectionMode) {
@@ -129,7 +202,8 @@ class CityListWidget extends ConsumerWidget {
         NavigationRequest(city, DateTime.now().millisecondsSinceEpoch);
   }
 
-  Future<bool> _showDeleteConfirmation(BuildContext context, City city) async {
+  Future<bool> _showDeleteConfirmation(
+      BuildContext context, City city) async {
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -138,17 +212,15 @@ class CityListWidget extends ConsumerWidget {
         ),
         title: Row(
           children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: Colors.red,
-              size: 28,
-            ),
+            const Icon(Icons.warning_amber_rounded,
+                color: Colors.red, size: 28),
             const SizedBox(width: 12),
             const Text('Удалить город?'),
           ],
         ),
         content: Text(
-          'Вы уверены, что хотите удалить ${city.name} из списка?',
+          'Вы уверены, что хотите удалить ${city.name} из списка?'
+              '${city.isHome ? '\n\nОсновной город будет автоматически назначен следующему в списке.' : ''}',
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
@@ -170,14 +242,12 @@ class CityListWidget extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            child: const Text(
-              'Удалить',
-              style: TextStyle(fontSize: 16),
-            ),
+            child: const Text('Удалить',
+                style: TextStyle(fontSize: 16)),
           ),
         ],
       ),
     ) ??
-        false; // если диалог закрыт без выбора
+        false;
   }
 }

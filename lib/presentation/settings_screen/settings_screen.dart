@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weatherfy/core/theme_provider.dart';
 import 'package:weatherfy/core/theme/app_theme.dart';
 import 'package:weatherfy/presentation/cache_debug_screen.dart';
+import 'package:weatherfy/presentation/city_list_screen/providers/city_list_provider.dart';
+import 'package:weatherfy/presentation/repository_providers.dart';
 import 'package:weatherfy/presentation/settings_screen/particle_settings/particle_settings_title.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -11,8 +13,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentTheme = ref.watch(themeProvider);
+    final citiesAsync = ref.watch(cityListProvider);
 
-    // 🔥 Проверяем, является ли тема сезонной
     final isSeasonalTheme = currentTheme == AppTheme.winter ||
         currentTheme == AppTheme.autumn ||
         currentTheme == AppTheme.spring ||
@@ -28,7 +30,7 @@ class SettingsScreen extends ConsumerWidget {
       ),
       body: ListView(
         children: [
-          // Тема приложения
+          // ─── Тема ──────────────────────────────────────────────────────────
           ListTile(
             leading: Icon(
               _getThemeIcon(currentTheme),
@@ -48,28 +50,83 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           if (isSeasonalTheme) const ParticleSettingsTile(),
+          if (isSeasonalTheme) const Divider(),
+
+          // ─── Домашний город ────────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: Text(
+              'Домашний город',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
+            ),
+          ),
+          citiesAsync.when(
+            loading: () => const ListTile(
+              leading: Icon(Icons.home_outlined),
+              title: Text('Загрузка...'),
+            ),
+            error: (_, __) => const ListTile(
+              leading: Icon(Icons.home_outlined),
+              title: Text('Ошибка загрузки городов'),
+            ),
+            data: (cities) {
+              if (cities.isEmpty) {
+                return const ListTile(
+                  leading: Icon(Icons.home_outlined),
+                  title: Text('Нет добавленных городов'),
+                  subtitle: Text('Добавьте город чтобы выбрать домашний'),
+                );
+              }
+
+              final homeCity = cities.firstWhere(
+                    (c) => c.isHome,
+                orElse: () => cities.first,
+              );
+
+              return ListTile(
+                leading: Icon(
+                  Icons.home,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: const Text('Основной город'),
+                subtitle: Text('${homeCity.name}, ${homeCity.country}'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  final selected = await showDialog(
+                    context: context,
+                    builder: (context) => _HomeCityDialog(cities: cities),
+                  );
+                  if (selected != null) {
+                    final repo = ref.read(cityRepositoryProvider);
+                    await repo.setHomeCity(selected);
+                    ref.invalidate(cityListProvider);
+                  }
+                },
+              );
+            },
+          ),
           const Divider(),
 
-          // Остальные настройки
+          // ─── Прочее ────────────────────────────────────────────────────────
           ListTile(
             leading: const Icon(Icons.language),
             title: const Text('Язык'),
             subtitle: const Text('Русский'),
-            onTap: () {
-              // Ваша логика смены языка
-            },
+            onTap: () {},
           ),
           ListTile(
             leading: const Icon(Icons.thermostat),
             title: const Text('Единицы измерения'),
             subtitle: const Text('Цельсий'),
-            onTap: () {
-              // Ваша логика смены единиц
-            },
+            onTap: () {},
           ),
           const Divider(),
 
-          // Раздел "Разработчикам"
+          // ─── Разработчикам ─────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Text(
@@ -94,14 +151,11 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
 
-          // Информация о приложении
           ListTile(
             leading: const Icon(Icons.info),
             title: const Text('О приложении'),
             subtitle: const Text('Версия 1.0.0'),
-            onTap: () {
-              // Показать информацию о приложении
-            },
+            onTap: () {},
           ),
         ],
       ),
@@ -110,21 +164,70 @@ class SettingsScreen extends ConsumerWidget {
 
   IconData _getThemeIcon(AppTheme theme) {
     switch (theme) {
-      case AppTheme.light:
-        return Icons.light_mode;
-      case AppTheme.dark:
-        return Icons.dark_mode;
-      case AppTheme.winter:
-        return Icons.ac_unit;
-      case AppTheme.spring:
-        return Icons.eco;
-      case AppTheme.summer:
-        return Icons.wb_sunny;
-      case AppTheme.autumn:
-        return Icons.spa;
+      case AppTheme.light:   return Icons.light_mode;
+      case AppTheme.dark:    return Icons.dark_mode;
+      case AppTheme.winter:  return Icons.ac_unit;
+      case AppTheme.spring:  return Icons.eco;
+      case AppTheme.summer:  return Icons.wb_sunny;
+      case AppTheme.autumn:  return Icons.spa;
     }
   }
 }
+
+// ─── Диалог выбора домашнего города ──────────────────────────────────────────
+
+class _HomeCityDialog extends StatelessWidget {
+  final List cities;
+
+  const _HomeCityDialog({required this.cities});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Row(
+        children: [
+          Icon(Icons.home, size: 22),
+          SizedBox(width: 8),
+          Text('Основной город'),
+        ],
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: cities.length,
+          itemBuilder: (context, index) {
+            final city = cities[index];
+            return ListTile(
+              leading: Icon(
+                city.isHome ? Icons.home : Icons.location_on_outlined,
+                color: city.isHome
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+              ),
+              title: Text(city.name),
+              subtitle: Text(city.country),
+              trailing: city.isHome
+                  ? Icon(Icons.check_circle,
+                  color: Theme.of(context).colorScheme.primary)
+                  : const Icon(Icons.circle_outlined, color: Colors.grey),
+              onTap: () => Navigator.pop(context, city.id),
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Отмена'),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Диалог выбора темы (без изменений) ──────────────────────────────────────
 
 class ThemeSelectorDialog extends ConsumerWidget {
   const ThemeSelectorDialog({super.key});
@@ -143,14 +246,11 @@ class ThemeSelectorDialog extends ConsumerWidget {
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(24, 0, 24, 8),
-              child: Text(
-                'Основные',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
+              child: Text('Основные',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey)),
             ),
             _ThemeOption(
               theme: AppTheme.light,
@@ -173,14 +273,11 @@ class ThemeSelectorDialog extends ConsumerWidget {
             const Divider(),
             const Padding(
               padding: EdgeInsets.fromLTRB(24, 8, 24, 8),
-              child: Text(
-                'Сезонные',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.grey,
-                ),
-              ),
+              child: Text('Сезонные',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey)),
             ),
             _ThemeOption(
               theme: AppTheme.winter,

@@ -10,19 +10,22 @@ import 'package:weatherfy/presentation/recommendation_screen/widgets/states/erro
 
 class CityRecommendationCard extends ConsumerStatefulWidget {
   final City city;
+  final bool initiallyExpanded;
 
   const CityRecommendationCard({
     required this.city,
+    this.initiallyExpanded = false,
     super.key,
   });
 
   @override
-  ConsumerState<CityRecommendationCard> createState() => _CityRecommendationCardState();
+  ConsumerState<CityRecommendationCard> createState() =>
+      _CityRecommendationCardState();
 }
 
 class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
     with SingleTickerProviderStateMixin {
-  bool _isExpanded = false;
+  late bool _isExpanded;
   late AnimationController _animationController;
   late Animation<double> _animation;
   Recommendation? _previewRecommendation;
@@ -30,6 +33,8 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
   @override
   void initState() {
     super.initState();
+    _isExpanded = widget.initiallyExpanded;
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
@@ -38,6 +43,11 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
       parent: _animationController,
       curve: Curves.easeInOut,
     );
+
+    // Если изначально раскрыта — сразу ставим анимацию в конец
+    if (_isExpanded) {
+      _animationController.value = 1.0;
+    }
   }
 
   @override
@@ -57,40 +67,34 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
     });
   }
 
-  List<Recommendation> _reorderRecommendations(List<Recommendation> recommendations) {
+  List<Recommendation> _reorderRecommendations(
+      List<Recommendation> recommendations) {
     if (_previewRecommendation == null || recommendations.isEmpty) {
       return recommendations;
     }
+    final index =
+    recommendations.indexWhere((rec) => rec == _previewRecommendation);
+    if (index == -1 || index == 0) return recommendations;
 
-    // Находим индекс превью-рекомендации
-    final index = recommendations.indexWhere((rec) => rec == _previewRecommendation);
-
-    if (index == -1 || index == 0) {
-      return recommendations;
-    }
-
-    // Перемещаем превью-рекомендацию на первое место
     final reordered = List<Recommendation>.from(recommendations);
     final preview = reordered.removeAt(index);
     reordered.insert(0, preview);
-
     return reordered;
   }
 
   @override
   Widget build(BuildContext context) {
-    final recommendationsAsync = ref.watch(cityRecommendationsProvider(widget.city));
+    final recommendationsAsync =
+    ref.watch(cityRecommendationsProvider(widget.city));
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       elevation: 2,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Кликабельный заголовок города
+          // Заголовок города
           InkWell(
             onTap: _toggleExpanded,
             borderRadius: BorderRadius.circular(16),
@@ -107,52 +111,47 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
                   Expanded(
                     child: Text(
                       '${widget.city.name}, ${widget.city.country}',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      style:
+                      Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Иконка сворачивания/разворачивания
                   RotationTransition(
-                    turns: Tween<double>(begin: 0.0, end: 0.5).animate(_animation),
-                    child: Icon(
-                      Icons.expand_more,
-                      color: Colors.grey[600],
-                    ),
+                    turns: Tween<double>(begin: 0.0, end: 0.5)
+                        .animate(_animation),
+                    child: Icon(Icons.expand_more, color: Colors.grey[600]),
                   ),
                 ],
               ),
             ),
           ),
 
-          // Превью случайной рекомендации в свёрнутом состоянии
+          // Превью в свёрнутом состоянии
           if (!_isExpanded)
             recommendationsAsync.when(
               data: (recommendations) {
-                if (recommendations.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                // Выбираем случайную рекомендацию только если еще не выбрана
+                if (recommendations.isEmpty) return const SizedBox.shrink();
                 if (_previewRecommendation == null ||
                     !recommendations.contains(_previewRecommendation)) {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     if (mounted) {
                       setState(() {
-                        _previewRecommendation = recommendations[Random().nextInt(recommendations.length)];
+                        _previewRecommendation = recommendations[
+                        Random().nextInt(recommendations.length)];
                       });
                     }
                   });
                 }
-
                 if (_previewRecommendation == null) {
                   return const SizedBox.shrink();
                 }
-
-                return _CollapsedPreview(recommendation: _previewRecommendation!);
+                return _CollapsedPreview(
+                    recommendation: _previewRecommendation!);
               },
               loading: () => const SizedBox.shrink(),
-              error: (err, stack) => const SizedBox.shrink(),
+              error: (_, __) => const SizedBox.shrink(),
             ),
 
           // Анимированный список рекомендаций
@@ -167,7 +166,8 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
                 loading: () => const LoadingState(),
                 error: (err, stack) => ErrorState(
                   error: 'Не удалось загрузить рекомендации',
-                  onRetry: () => ref.invalidate(cityRecommendationsProvider(widget.city)),
+                  onRetry: () => ref
+                      .invalidate(cityRecommendationsProvider(widget.city)),
                 ),
               ),
             ),
@@ -178,10 +178,8 @@ class _CityRecommendationCardState extends ConsumerState<CityRecommendationCard>
   }
 }
 
-// Виджет для превью рекомендации в свёрнутом состоянии
 class _CollapsedPreview extends StatelessWidget {
   final Recommendation recommendation;
-
   const _CollapsedPreview({required this.recommendation});
 
   @override
@@ -193,36 +191,22 @@ class _CollapsedPreview extends StatelessWidget {
         color: recommendation.color.withOpacity(0.08),
         borderRadius: BorderRadius.circular(12),
         border: Border(
-          left: BorderSide(
-            color: recommendation.color,
-            width: 3,
-          ),
+          left: BorderSide(color: recommendation.color, width: 3),
         ),
       ),
       child: Row(
         children: [
-          Icon(
-            recommendation.icon,
-            size: 20,
-            color: recommendation.color,
-          ),
+          Icon(recommendation.icon, size: 20, color: recommendation.color),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               recommendation.title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Icon(
-            Icons.keyboard_arrow_down,
-            size: 18,
-            color: Colors.grey[400],
-          ),
+          Icon(Icons.keyboard_arrow_down, size: 18, color: Colors.grey[400]),
         ],
       ),
     );

@@ -10,20 +10,25 @@ abstract class RemoteGeocodingDataSource {
 class RemoteGeocodingDataSourceImpl implements RemoteGeocodingDataSource {
   @override
   Future<List<GeocodingResultModel>> searchCitiesByName(String query) async {
-    final url = Uri.parse('${ApiConstants.openWeatherMapBaseUrl}/direct')
+    final url = Uri.parse('${ApiConstants.geocodingBaseUrl}/search')
         .replace(queryParameters: {
       'q': query,
       'limit': '8',
-      'appid': ApiConstants.openWeatherMapApiKey,
+      'format': 'json',
+      'addressdetails': '1',
+      'featuretype': 'city',
     });
 
-    final response = await http.get(url);
+    final response = await http.get(url, headers: {
+      // Nominatim требует User-Agent
+      'User-Agent': 'Weatherfy/1.0',
+    });
 
     if (response.statusCode == 200) {
       final jsonList = json.decode(response.body) as List;
-      return GeocodingResultModel.fromJsonList(jsonList);
+      return GeocodingResultModel.fromNominatimList(jsonList);
     } else {
-      throw Exception('Failed to load cities');
+      throw Exception('Failed to load cities: ${response.statusCode}');
     }
   }
 }

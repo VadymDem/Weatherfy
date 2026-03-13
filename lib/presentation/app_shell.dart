@@ -10,6 +10,7 @@ import 'package:weatherfy/presentation/effects/leaf/autumn_leaves_overlay.dart';
 import 'package:weatherfy/presentation/effects/snow/snow_overlay.dart';
 import 'package:weatherfy/presentation/effects/spring/spring_leaves_overlay.dart';
 import 'package:weatherfy/presentation/effects/summer/summer_overlay.dart';
+import 'package:weatherfy/presentation/music_screen/music_screen.dart';
 import 'package:weatherfy/presentation/overlay_transition.dart';
 import 'package:weatherfy/presentation/recommendation_screen/recommendation_screen.dart';
 import 'package:weatherfy/presentation/settings_screen/settings_screen.dart';
@@ -29,7 +30,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(initialPage: 0);
+    _pageController = PageController(initialPage: 1);
   }
 
   @override
@@ -42,7 +43,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.read(currentPageProvider.notifier).state = index;
   }
 
-  // Метод теперь в корне класса
   void _showWeatherModalFromShell(BuildContext context, City city) {
     showModalBottomSheet(
       context: context,
@@ -50,23 +50,26 @@ class _AppShellState extends ConsumerState<AppShell> {
       backgroundColor: Colors.transparent,
       builder: (context) => WeatherDetailModal(city: city),
     ).then((_) {
-      // Важно: обнуляем запрос ТОЛЬКО после закрытия модалки
       ref.read(navigationRequestProvider.notifier).state = null;
     });
   }
 
+  void _navigateToPage(int pageIndex) {
+    _pageController.animateToPage(
+      pageIndex,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
   void _onNavTap(int index) {
-    if (index == 0) { // Настройки
+    if (index == 0) {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const SettingsScreen()),
       );
-    } else if (index == 1) { // Возврат на список городов (индекс 0 в PageView)
-      _pageController.animateToPage(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
+    } else if (index == 1) {
+      _navigateToPage(1);
     }
   }
 
@@ -75,19 +78,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final appTheme = ref.watch(themeProvider);
     final particleSettings = ref.watch(particleSettingsProvider);
     final isEffectsEnabled = particleSettings.enabled;
+    final currentPage = ref.watch(currentPageProvider);
 
-    // Централизованный слушатель навигации
     ref.listen<NavigationRequest?>(navigationRequestProvider, (previous, request) {
       if (request != null) {
-        // 1. Переходим на экран WeatherScreen (индекс 1)
         _pageController.animateToPage(
-          1,
+          2,
           duration: const Duration(milliseconds: 400),
           curve: Curves.easeInOut,
         );
 
-        // 2. Открываем модалку. Используем задержку, чтобы модалка
-        // не конфликтовала с анимацией переезда страницы.
         Future.delayed(const Duration(milliseconds: 450), () {
           if (mounted) {
             _showWeatherModalFromShell(context, request.city);
@@ -121,9 +121,10 @@ class _AppShellState extends ConsumerState<AppShell> {
               onPageChanged: _onPageChanged,
               physics: const AlwaysScrollableScrollPhysics(),
               children: const [
-                CityListScreen(),
-                WeatherScreen(),
-                RecommendationScreen(),
+                MusicScreen(),          // 0 — муз. рекомендации
+                CityListScreen(),       // 1 — добавление городов (FAB)
+                WeatherScreen(),        // 2 — погода
+                RecommendationScreen(), // 3 — рекомендации
               ],
             ),
           ),
@@ -155,13 +156,47 @@ class _AppShellState extends ConsumerState<AppShell> {
           color: Theme.of(context).colorScheme.surface,
           height: 64,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              IconButton(
-                onPressed: () => _onNavTap(0),
-                icon: const Icon(Icons.settings, size: 28),
-                color: Theme.of(context).iconTheme.color,
-                tooltip: 'Настройки',
+              // Слева: настройки + музыка
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _NavIconButton(
+                    icon: Icons.settings_outlined,
+                    activeIcon: Icons.settings,
+                    isActive: false,
+                    onTap: () => _onNavTap(0),
+                  ),
+                  const SizedBox(width: 12),
+                  _NavIconButton(
+                    icon: Icons.music_note_outlined,
+                    activeIcon: Icons.music_note,
+                    isActive: currentPage == 0,
+                    onTap: () => _navigateToPage(0),
+                  ),
+                ],
+              ),
+              // Место под FAB по центру
+              const SizedBox(width: 64),
+              // Справа: погода + рекомендации
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _NavIconButton(
+                    icon: Icons.cloud_outlined,
+                    activeIcon: Icons.cloud,
+                    isActive: currentPage == 2,
+                    onTap: () => _navigateToPage(2),
+                  ),
+                  const SizedBox(width: 12),
+                  _NavIconButton(
+                    icon: Icons.lightbulb_outlined,
+                    activeIcon: Icons.lightbulb,
+                    isActive: currentPage == 3,
+                    onTap: () => _navigateToPage(3),
+                  ),
+                ],
               ),
             ],
           ),
@@ -175,6 +210,36 @@ class _AppShellState extends ConsumerState<AppShell> {
         child: const Icon(Icons.add, size: 32, color: Colors.white),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    );
+  }
+}
+
+class _NavIconButton extends StatelessWidget {
+  final IconData icon;
+  final IconData activeIcon;
+  final bool isActive;
+  final VoidCallback onTap;
+
+  const _NavIconButton({
+    required this.icon,
+    required this.activeIcon,
+    required this.isActive,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isActive
+        ? Theme.of(context).colorScheme.primary
+        : Theme.of(context).iconTheme.color;
+
+    return IconButton(
+      onPressed: onTap,
+      icon: Icon(
+        isActive ? activeIcon : icon,
+        size: 28,
+        color: color,
+      ),
     );
   }
 }

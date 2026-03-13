@@ -6,6 +6,7 @@ import 'package:weatherfy/presentation/city_list_screen/providers/city_list_prov
 import 'package:weatherfy/presentation/recommendation_screen/widgets/city_recommendation_card.dart';
 import 'package:weatherfy/presentation/recommendation_screen/widgets/states/empty_state.dart';
 import 'package:weatherfy/presentation/recommendation_screen/widgets/states/error_state.dart';
+import 'package:weatherfy/presentation/widgets/screen_header.dart';
 
 class RecommendationScreen extends ConsumerWidget {
   const RecommendationScreen({super.key});
@@ -15,25 +16,82 @@ class RecommendationScreen extends ConsumerWidget {
     final citiesAsync = ref.watch(cityListProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Рекомендации'),
-        elevation: 0,
-      ),
       body: citiesAsync.when(
         data: (cities) {
           if (cities.isEmpty) {
-            return const EmptyState();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const ScreenHeader(title: 'Рекомендации'),
+                const Expanded(child: EmptyState()),
+              ],
+            );
           }
 
+          final isSingleCity = cities.length == 1;
+          final sorted = [...cities]..sort((a, b) {
+            if (a.isHome) return -1;
+            if (b.isHome) return 1;
+            return 0;
+          });
+
           return RefreshIndicator(
-            onRefresh: () => _refreshRecommendations(ref, cities),
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: cities.length,
-              itemBuilder: (context, index) => CityRecommendationCard(
-                city: cities[index],
-                key: ValueKey(cities[index].id),
-              ),
+            onRefresh: () => _refreshRecommendations(ref, sorted),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: ScreenHeader(title: 'Рекомендации'),
+                ),
+                SliverPadding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                          (context, index) {
+                        final city = sorted[index];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (city.isHome)
+                              Padding(
+                                padding:
+                                const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.home,
+                                        size: 14,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Основной город',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            CityRecommendationCard(
+                              city: city,
+                              initiallyExpanded: isSingleCity,
+                              key: ValueKey(city.id),
+                            ),
+                            if (city.isHome && sorted.length > 1)
+                              const Divider(
+                                  indent: 16, endIndent: 16, height: 24),
+                          ],
+                        );
+                      },
+                      childCount: sorted.length,
+                    ),
+                  ),
+                ),
+              ],
             ),
           );
         },
@@ -46,12 +104,12 @@ class RecommendationScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _refreshRecommendations(WidgetRef ref, List<City> cities) async {
+  Future<void> _refreshRecommendations(
+      WidgetRef ref, List<City> cities) async {
     for (final city in cities) {
       ref.invalidate(cityRecommendationsProvider(city));
       ref.invalidate(recommendationContextProvider(city));
     }
-
     if (cities.isNotEmpty) {
       await ref.refresh(cityRecommendationsProvider(cities.first).future);
     }
