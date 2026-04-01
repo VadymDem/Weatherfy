@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weatherfy/domain/entities/city.dart';
 
 // Провайдер для текущей страницы
-final currentPageProvider = StateProvider<int>((ref) => 0);
+final currentPageProvider = StateProvider<int>((ref) => 1);
 
 // Тип коллбека для открытия модалки
 typedef ShowWeatherModalCallback = void Function(City city);
