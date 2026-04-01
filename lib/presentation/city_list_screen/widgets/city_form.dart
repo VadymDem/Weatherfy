@@ -49,7 +49,7 @@ class _CityFormState extends ConsumerState<CityForm> {
     _debounce = Timer(const Duration(milliseconds: 300), () {
       if (cityName.length >= 3) {
         ref.read(cityFormProvider.notifier).updateSearchQuery(cityName);
-        ref.refresh(citySearchProvider(cityName));
+        ref.refresh(citySearchProvider(cityName).future).ignore();
       } else {
         ref.read(cityFormProvider.notifier).hideResults();
       }

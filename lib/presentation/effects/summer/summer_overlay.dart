@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +18,6 @@ class _SummerOverlayState extends ConsumerState<SummerOverlay>
     with SingleTickerProviderStateMixin {
   late final Ticker _ticker;
   List<SummerParticle> _particles = [];
-  final math.Random _random = math.Random();
 
   ParticleSettings? _lastSettings;
   Size? _lastSize;

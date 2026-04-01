@@ -14,6 +14,7 @@ class CityListWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isSelectionMode = ref.watch(isSelectionModeProvider);
     final removeCity = ref.read(removeCityActionProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (cities.isEmpty) {
       return const Center(
@@ -34,6 +35,12 @@ class CityListWidget extends ConsumerWidget {
         final city = cities[index];
         final isSelected =
         ref.watch(citySelectionProvider.notifier).isSelected(city);
+
+        // ── Явный цвет карточки — берём из темы, не из cardTheme ──────────
+        final defaultCardColor = Theme.of(context).colorScheme.surface;
+        final selectedCardColor = isDark
+            ? Colors.blue[900]?.withOpacity(0.3)
+            : Colors.blue[100];
 
         return Dismissible(
           key: Key(city.id),
@@ -84,11 +91,7 @@ class CityListWidget extends ConsumerWidget {
           child: Card(
             margin: const EdgeInsets.only(bottom: 8),
             elevation: isSelected ? 4 : 1,
-            color: isSelected
-                ? (Theme.of(context).brightness == Brightness.dark
-                ? Colors.blue[900]?.withOpacity(0.3)
-                : Colors.blue[100])
-                : Theme.of(context).cardTheme.color,
+            color: isSelected ? selectedCardColor : defaultCardColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: isSelected
@@ -210,12 +213,11 @@ class CityListWidget extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        title: Row(
+        title: const Row(
           children: [
-            const Icon(Icons.warning_amber_rounded,
-                color: Colors.red, size: 28),
-            const SizedBox(width: 12),
-            const Text('Удалить город?'),
+            Icon(Icons.warning_amber_rounded, color: Colors.red, size: 28),
+            SizedBox(width: 12),
+            Text('Удалить город?'),
           ],
         ),
         content: Text(

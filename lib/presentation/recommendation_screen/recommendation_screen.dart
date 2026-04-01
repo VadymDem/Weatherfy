@@ -28,12 +28,14 @@ class RecommendationScreen extends ConsumerWidget {
             );
           }
 
-          final isSingleCity = cities.length == 1;
           final sorted = [...cities]..sort((a, b) {
             if (a.isHome) return -1;
             if (b.isHome) return 1;
             return 0;
           });
+
+          // Разворачиваем автоматически если городов меньше трёх
+          final autoExpand = sorted.length < 3;
 
           return RefreshIndicator(
             onRefresh: () => _refreshRecommendations(ref, sorted),
@@ -78,7 +80,7 @@ class RecommendationScreen extends ConsumerWidget {
                               ),
                             CityRecommendationCard(
                               city: city,
-                              initiallyExpanded: isSingleCity,
+                              initiallyExpanded: autoExpand,
                               key: ValueKey(city.id),
                             ),
                             if (city.isHome && sorted.length > 1)
@@ -106,10 +108,13 @@ class RecommendationScreen extends ConsumerWidget {
 
   Future<void> _refreshRecommendations(
       WidgetRef ref, List<City> cities) async {
+    // Инвалидируем провайдеры для триггера обновления
     for (final city in cities) {
       ref.invalidate(cityRecommendationsProvider(city));
       ref.invalidate(recommendationContextProvider(city));
     }
+
+    // Ждём завершения только для первого города (для отзывчивости UI)
     if (cities.isNotEmpty) {
       await ref.refresh(cityRecommendationsProvider(cities.first).future);
     }

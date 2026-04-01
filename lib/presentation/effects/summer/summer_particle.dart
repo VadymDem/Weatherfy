@@ -64,9 +64,6 @@ class SummerParticle {
     opacityPhase += opacitySpeed;
     flutterPhase += 0.1;
 
-    // Пульсация размера
-    final pulseFactor = 1.0 + sin(pulsePhase) * pulseAmplitude;
-
     // Мерцание прозрачности
     opacity = 0.3 + (sin(opacityPhase) * 0.4 + 0.4);
 

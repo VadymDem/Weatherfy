@@ -1,4 +1,3 @@
-// lib/presentation/recommendation_screen/widgets/recommendation_list.dart
 import 'package:flutter/material.dart';
 import 'package:weatherfy/core/recommendation_engine/models/recommendation.dart';
 import 'package:weatherfy/presentation/recommendation_screen/widgets/recommendation_tile.dart';
@@ -25,20 +24,20 @@ class RecommendationList extends StatelessWidget {
           children: [
             Icon(
               Icons.lightbulb,
-              size: 18,
+              size: 14,
               color: Theme.of(context).colorScheme.secondary,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 5),
             Text(
               'Советы для вас сегодня',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.secondary,
                 fontWeight: FontWeight.w600,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         ...recommendations.map(
               (rec) => RecommendationTile(recommendation: rec),
         ),

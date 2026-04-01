@@ -183,10 +183,14 @@ class _TrackTile extends ConsumerWidget {
   final DeezerTrack track;
   const _TrackTile({required this.track});
 
-  void _openDeezer() async {
+  // Метод для открытия ссылки в браузере
+  Future<void> _openDeezer() async {
     final uri = Uri.parse(track.externalUrl);
-    if (await canLaunchUrl(uri)) {
+    try {
+      // Используем LaunchMode.externalApplication для открытия именно в браузере или приложении Deezer
       await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      debugPrint('Could not launch Deezer: $e');
     }
   }
 
@@ -204,19 +208,14 @@ class _TrackTile extends ConsumerWidget {
           borderRadius: BorderRadius.circular(16),
           border: isPlaying
               ? Border.all(
-            color: Theme.of(context)
-                .colorScheme
-                .primary
-                .withOpacity(0.5),
+            color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
             width: 1.5,
           )
               : null,
         ),
         child: ListTile(
-          contentPadding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16)),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           leading: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: track.albumCoverUrl != null
@@ -233,67 +232,54 @@ class _TrackTile extends ConsumerWidget {
             track.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
             track.artist,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.color
-                  ?.withOpacity(0.6),
+              color: Theme.of(context).textTheme.bodySmall?.color?.withOpacity(0.6),
             ),
           ),
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Кнопка плеера (Preview)
               if (hasPreview)
                 IconButton(
                   onPressed: () {
                     if (isPlaying) {
                       ref.read(_playerProvider.notifier).stop();
                     } else {
-                      ref
-                          .read(_playerProvider.notifier)
-                          .play(track.id, track.previewUrl!);
+                      ref.read(_playerProvider.notifier).play(track.id, track.previewUrl!);
                     }
                   },
                   icon: Icon(
-                    isPlaying
-                        ? Icons.stop_circle_outlined
-                        : Icons.play_circle_outline,
-                    size: 28,
+                    isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                    size: 32, // Сделали чуть крупнее для удобства
                     color: isPlaying
                         ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context)
-                        .iconTheme
-                        .color
-                        ?.withOpacity(0.7),
+                        : Theme.of(context).colorScheme.primary.withOpacity(0.7),
                   ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                 ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: _openDeezer,
-                child: Icon(
-                  Icons.open_in_new,
-                  size: 18,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .primary
-                      .withOpacity(0.5),
+
+              const SizedBox(width: 4),
+
+              // Кнопка перехода в Deezer (Стрелочка)
+              IconButton(
+                onPressed: _openDeezer,
+                tooltip: 'Открыть в Deezer',
+                icon: Icon(
+                  Icons.arrow_forward_ios, // Изящная стрелочка вправо
+                  size: 16,
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.4),
                 ),
               ),
             ],
           ),
           onTap: () {
+            // Если есть превью — играем, если нет — сразу в Deezer
             if (!hasPreview) {
               _openDeezer();
               return;
@@ -301,9 +287,7 @@ class _TrackTile extends ConsumerWidget {
             if (isPlaying) {
               ref.read(_playerProvider.notifier).stop();
             } else {
-              ref
-                  .read(_playerProvider.notifier)
-                  .play(track.id, track.previewUrl!);
+              ref.read(_playerProvider.notifier).play(track.id, track.previewUrl!);
             }
           },
         ),

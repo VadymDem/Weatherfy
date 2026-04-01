@@ -22,7 +22,7 @@ class RecommendationContext {
     required this.latitude,
     required this.isDaytime,
     required this.season,
-  })  : _precipitationAmount = weather.precipitation ?? 0.0,
+  })  : _precipitationAmount = weather.precipitation,
         _precipitationType = _determinePrecipitationType(weather);
 
   // Геттеры для внешнего доступа
@@ -39,7 +39,7 @@ class RecommendationContext {
 
   /// Определяет тип осадков на основе количества и описания
   static String _determinePrecipitationType(Weather weather) {
-    final amount = weather.precipitation ?? 0.0;
+    final amount = weather.precipitation;
     final desc = weather.description.toLowerCase();
 
     // Если нет осадков

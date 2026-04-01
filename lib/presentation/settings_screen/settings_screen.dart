@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:weatherfy/core/theme_provider.dart';
 import 'package:weatherfy/core/theme/app_theme.dart';
+import 'package:weatherfy/core/temp_unit_provider.dart';
 import 'package:weatherfy/presentation/cache_debug_screen.dart';
 import 'package:weatherfy/presentation/city_list_screen/providers/city_list_provider.dart';
 import 'package:weatherfy/presentation/repository_providers.dart';
@@ -14,6 +15,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentTheme = ref.watch(themeProvider);
     final citiesAsync = ref.watch(cityListProvider);
+    final tempUnit = ref.watch(tempUnitProvider);
 
     final isSeasonalTheme = currentTheme == AppTheme.winter ||
         currentTheme == AppTheme.autumn ||
@@ -121,8 +123,17 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.thermostat),
             title: const Text('Единицы измерения'),
-            subtitle: const Text('Цельсий'),
-            onTap: () {},
+            subtitle: Text(tempUnit.label),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final selected = await showDialog<TempUnit>(
+                context: context,
+                builder: (context) => _TempUnitDialog(current: tempUnit),
+              );
+              if (selected != null) {
+                ref.read(tempUnitProvider.notifier).setUnit(selected);
+              }
+            },
           ),
           const Divider(),
 
@@ -154,7 +165,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.info),
             title: const Text('О приложении'),
-            subtitle: const Text('Версия 1.0.0'),
+            subtitle: const Text('Версия 1.0.2'),
             onTap: () {},
           ),
         ],
@@ -164,13 +175,56 @@ class SettingsScreen extends ConsumerWidget {
 
   IconData _getThemeIcon(AppTheme theme) {
     switch (theme) {
-      case AppTheme.light:   return Icons.light_mode;
-      case AppTheme.dark:    return Icons.dark_mode;
-      case AppTheme.winter:  return Icons.ac_unit;
-      case AppTheme.spring:  return Icons.eco;
-      case AppTheme.summer:  return Icons.wb_sunny;
-      case AppTheme.autumn:  return Icons.spa;
+      case AppTheme.light:  return Icons.light_mode;
+      case AppTheme.dark:   return Icons.dark_mode;
+      case AppTheme.winter: return Icons.ac_unit;
+      case AppTheme.spring: return Icons.eco;
+      case AppTheme.summer: return Icons.wb_sunny;
+      case AppTheme.autumn: return Icons.spa;
     }
+  }
+}
+
+// ─── Диалог выбора единиц температуры ────────────────────────────────────────
+
+class _TempUnitDialog extends StatelessWidget {
+  final TempUnit current;
+
+  const _TempUnitDialog({required this.current});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Row(
+        children: [
+          Icon(Icons.thermostat, size: 22),
+          SizedBox(width: 8),
+          Text('Единицы измерения'),
+        ],
+      ),
+      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: TempUnit.values.map((unit) {
+          final isSelected = unit == current;
+          return ListTile(
+            title: Text(unit.label),
+            subtitle: Text(unit == TempUnit.celsius ? 'Пример: 20°C' : 'Пример: 68°F'),
+            trailing: isSelected
+                ? Icon(Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary)
+                : const Icon(Icons.circle_outlined, color: Colors.grey),
+            onTap: () => Navigator.pop(context, unit),
+          );
+        }).toList(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Отмена'),
+        ),
+      ],
+    );
   }
 }
 
@@ -227,7 +281,7 @@ class _HomeCityDialog extends StatelessWidget {
   }
 }
 
-// ─── Диалог выбора темы (без изменений) ──────────────────────────────────────
+// ─── Диалог выбора темы ───────────────────────────────────────────────────────
 
 class ThemeSelectorDialog extends ConsumerWidget {
   const ThemeSelectorDialog({super.key});

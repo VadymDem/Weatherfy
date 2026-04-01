@@ -100,20 +100,6 @@ class RecommendationConfig {
       'local_taxi': Icons.local_taxi,
       'local_phone': Icons.local_phone,
       'local_post_office': Icons.local_post_office,
-      'local_printshop': Icons.local_printshop,
-      'local_gas_station': Icons.local_gas_station,
-      'local_car_wash': Icons.local_car_wash,
-      'local_shipping': Icons.local_shipping,
-      'local_offer': Icons.local_offer,
-      'local_mall': Icons.local_mall,
-      'local_printshop': Icons.local_printshop,
-      'local_pharmacy': Icons.local_pharmacy,
-      'local_laundry_service': Icons.local_laundry_service,
-      'local_fire_department': Icons.local_fire_department,
-      'local_police': Icons.local_police,
-      'local_taxi': Icons.local_taxi,
-      'local_phone': Icons.local_phone,
-      'local_post_office': Icons.local_post_office,
     };
 
     return map[iconName] ?? Icons.lightbulb;
