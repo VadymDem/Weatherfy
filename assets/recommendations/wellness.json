@@ -1,0 +1,73 @@
+{
+  "recommendations": [
+    {
+      "id": "stay_hydrated",
+      "category": "wellness",
+      "priority": "medium",
+      "conditions": {
+        "temperature_min": 28
+      },
+      "content": {
+        "en": {
+          "title": "Stay hydrated",
+          "description": "Drink plenty of water to avoid dehydration in hot weather."
+        },
+        "uk": {
+          "title": "Пийте більше води",
+          "description": "Пийте достатньо рідини, щоб уникнути зневоднення в спеку."
+        }
+      },
+      "ui": {
+        "icon": "local_drink",
+        "color": "#2196F3"
+      }
+    },
+    {
+      "id": "rest_when_low_energy",
+      "category": "wellness",
+      "priority": "high",
+      "conditions": {
+        "energy_max": 0.3,
+        "valence_max": 0.3
+      },
+      "content": {
+        "en": {
+          "title": "Take time to rest",
+          "description": "Your body and mind need recovery — allow yourself to pause."
+        },
+        "uk": {
+          "title": "Дайте собі відпочити",
+          "description": "Вашому тілу та розуму потрібен відпочинок — дозвольте собі зупинитися."
+        }
+      },
+      "ui": {
+        "icon": "spa",
+        "color": "#9C27B0"
+      }
+    },
+    {
+      "id": "vitamin_d_on_sunny_days",
+      "category": "wellness",
+      "priority": "low",
+      "conditions": {
+        "cloudiness_max": 30,
+        "daytime_only": true,
+        "season_exclude": ["winter"]
+      },
+      "content": {
+        "en": {
+          "title": "Get some sun",
+          "description": "Spend 15–20 minutes outdoors to boost vitamin D naturally."
+        },
+        "uk": {
+          "title": "Погуляйте на сонці",
+          "description": "Проведіть 15–20 хвилин на вулиці, щоб природним чином підвищити рівень вітаміну D."
+        }
+      },
+      "ui": {
+        "icon": "wb_sunny",
+        "color": "#FFC107"
+      }
+    }
+  ]
+}

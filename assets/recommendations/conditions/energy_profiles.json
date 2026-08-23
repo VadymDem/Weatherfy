@@ -1,0 +1,97 @@
+{
+  "energy_profiles": [
+    {
+      "id": "very_low",
+      "range": [0.0, 0.2],
+      "labels": {
+        "uk": "Дуже низька енергія",
+        "en": "Very low energy"
+      },
+      "preferred_activities": ["rest", "meditation", "light_reading"],
+      "avoid_activities": ["intense_workout", "long_walks"],
+      "fallback_recommendations": [
+        {
+          "category": "wellness",
+          "title": {"uk": "Відпочиньте", "en": "Take a rest"},
+          "description": {"uk": "Дайте собі час відновитися", "en": "Give yourself time to recover"},
+          "icon": "spa",
+          "color": "#9C27B0"
+        }
+      ]
+    },
+    {
+      "id": "low",
+      "range": [0.2, 0.4],
+      "labels": {
+        "uk": "Низька енергія",
+        "en": "Low energy"
+      },
+      "preferred_activities": ["indoor", "calm_activities", "social_low_key"],
+      "avoid_activities": ["intense_workout"],
+      "fallback_recommendations": [
+        {
+          "category": "indoor",
+          "title": {"uk": "Спокійний вечір вдома", "en": "Quiet evening at home"},
+          "description": {"uk": "Подивіться фільм або почитайте книгу", "en": "Watch a movie or read a book"},
+          "icon": "book",
+          "color": "#673AB7"
+        }
+      ]
+    },
+    {
+      "id": "medium",
+      "range": [0.4, 0.6],
+      "labels": {
+        "uk": "Середня енергія",
+        "en": "Medium energy"
+      },
+      "preferred_activities": ["moderate_activities", "social", "errands"],
+      "fallback_recommendations": [
+        {
+          "category": "activity",
+          "title": {"uk": "Прогулянка", "en": "Take a walk"},
+          "description": {"uk": "Неспішна прогулянка парком", "en": "Leisurely walk in the park"},
+          "icon": "directions_walk",
+          "color": "#4CAF50"
+        }
+      ]
+    },
+    {
+      "id": "high",
+      "range": [0.6, 0.8],
+      "labels": {
+        "uk": "Висока енергія",
+        "en": "High energy"
+      },
+      "preferred_activities": ["sports", "outdoor_activities", "productive_tasks"],
+      "avoid_activities": ["passive_rest"],
+      "fallback_recommendations": [
+        {
+          "category": "activity",
+          "title": {"uk": "Активне проведення часу", "en": "Active time"},
+          "description": {"uk": "Використовуйте свою енергію продуктивно", "en": "Use your energy productively"},
+          "icon": "fitness_center",
+          "color": "#FF9800"
+        }
+      ]
+    },
+    {
+      "id": "very_high",
+      "range": [0.8, 1.0],
+      "labels": {
+        "uk": "Дуже висока енергія",
+        "en": "Very high energy"
+      },
+      "preferred_activities": ["intense_workout", "competitive_sports", "challenging_tasks"],
+      "fallback_recommendations": [
+        {
+          "category": "activity",
+          "title": {"uk": "Інтенсивне тренування", "en": "Intense workout"},
+          "description": {"uk": "Чудовий час для спорту!", "en": "Great time for sports!"},
+          "icon": "directions_run",
+          "color": "#F44336"
+        }
+      ]
+    }
+  ]
+}

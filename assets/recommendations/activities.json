@@ -1,0 +1,51 @@
+{
+  "recommendations": [
+    {
+      "id": "run_outdoor",
+      "category": "activity",
+      "priority": "high",
+      "conditions": {
+        "energy_min": 0.7,
+        "valence_min": 0.6,
+        "temperature_range": [-5, 30],
+        "precipitation_exclude": ["heavy_rain", "snow"],
+        "wind_max": 10,
+        "daytime_only": true
+      },
+      "content": {
+        "en": {
+          "title": "Go for a run",
+          "description": "Perfect weather for cardio — take advantage of your energy!"
+        },
+        "uk": {
+          "title": "Пробіжка на свіжому повітрі",
+          "description": "Ідеальний час для кардіо — погода сприяє!"
+        }
+      },
+      "ui": {
+        "icon": "directions_run",
+        "color": "#4285F4"
+      }
+    },
+    {
+      "id": "indoor_museum",
+      "category": "activity",
+      "priority": "medium",
+      "conditions": {
+        "precipitation_include": ["rain", "heavy_rain", "snow"],
+        "energy_min": 0.3,
+        "valence_min": 0.2
+      },
+      "content": {
+        "uk": {
+          "title": "Відвідайте музей або кафе",
+          "description": "Ідеальний привід насолодитися затишною атмосферою в місті"
+        }
+      },
+      "ui": {
+        "icon": "museum",
+        "color": "#0F9D58"
+      }
+    }
+  ]
+}

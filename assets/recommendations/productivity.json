@@ -1,0 +1,49 @@
+{
+  "recommendations": [
+    {
+      "id": "focus_session_high_energy",
+      "category": "productivity",
+      "priority": "high",
+      "conditions": {
+        "energy_min": 0.6,
+        "valence_min": 0.4
+      },
+      "content": {
+        "uk": {
+          "title": "Сфокусована робота",
+          "description": "Хороший момент для складних завдань та концентрації."
+        },
+        "en": {
+          "title": "Focus session",
+          "description": "A great moment to tackle demanding tasks."
+        }
+      },
+      "ui": {
+        "icon": "task_alt",
+        "color": "#3F51B5"
+      }
+    },
+    {
+      "id": "light_tasks_low_energy",
+      "category": "productivity",
+      "priority": "low",
+      "conditions": {
+        "energy_max": 0.4
+      },
+      "content": {
+        "uk": {
+          "title": "Невеликі справи",
+          "description": "Розберіть дрібні завдання без перевантаження."
+        },
+        "en": {
+          "title": "Light tasks",
+          "description": "Handle small tasks without overloading yourself."
+        }
+      },
+      "ui": {
+        "icon": "checklist",
+        "color": "#607D8B"
+      }
+    }
+  ]
+}

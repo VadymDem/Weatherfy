@@ -1,0 +1,49 @@
+{
+  "recommendations": [
+    {
+      "id": "cozy_home_time",
+      "category": "indoor",
+      "priority": "high",
+      "conditions": {
+        "precipitation_include": ["rain", "heavy_rain", "snow"]
+      },
+      "content": {
+        "uk": {
+          "title": "Затишний час вдома",
+          "description": "Чудовий момент для відпочинку або спокійних занять."
+        },
+        "en": {
+          "title": "Cozy time at home",
+          "description": "A great moment for relaxing indoor activities."
+        }
+      },
+      "ui": {
+        "icon": "home",
+        "color": "#795548"
+      }
+    },
+    {
+      "id": "indoor_hobby",
+      "category": "indoor",
+      "priority": "medium",
+      "conditions": {
+        "energy_min": 0.3,
+        "valence_min": 0.3
+      },
+      "content": {
+        "uk": {
+          "title": "Домашнє хобі",
+          "description": "Займіться тим, що приносить задоволення."
+        },
+        "en": {
+          "title": "Indoor hobby",
+          "description": "Spend time on something you enjoy."
+        }
+      },
+      "ui": {
+        "icon": "palette",
+        "color": "#9C27B0"
+      }
+    }
+  ]
+}

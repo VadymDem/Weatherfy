@@ -1,0 +1,27 @@
+{
+  "recommendations": [
+    {
+      "id": "meet_friends_good_mood",
+      "category": "social",
+      "priority": "medium",
+      "conditions": {
+        "valence_min": 0.6,
+        "energy_min": 0.4
+      },
+      "content": {
+        "uk": {
+          "title": "Зустріч з друзями",
+          "description": "Хороший момент для спілкування та спільного часу."
+        },
+        "en": {
+          "title": "Meet friends",
+          "description": "A great moment for social interaction."
+        }
+      },
+      "ui": {
+        "icon": "groups",
+        "color": "#009688"
+      }
+    }
+  ]
+}
