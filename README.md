@@ -2,14 +2,6 @@
 
 A Flutter mobile app that analyzes weather across your cities and curates music, activities, and daily recommendations based on your current mood.
 
-## Screenshots
-
-| Cities | Weather | Recommendations | Settings |
-|--------|---------|-----------------|----------|
-| ![Cities](screenshots/screen_cities.png) | ![Weather](screenshots/screen_weather.png) | ![Recommendations](screenshots/screen_recommendations.png) | ![Settings](screenshots/screen_settings.png) |
-
----
-
 ## Features
 
 - 🏙️ **City Management** — add and remove cities, set a home city
